@@ -1,0 +1,51 @@
+****************************************************************************
+* ######################################################################  *
+* #                                                                    #  *
+* #                  DESIGNED BY GIRISUDHAN V                          #  *
+* #                                                                    #  *
+* ######################################################################  *
+****************************************************************************
+* NE565 Phase Locked Loop Behavioral Model (14-Pin Version)
+* ------------------------------------------------------------------
+* PIN ORDER (Matches DIP-14 Physical Package):
+* 1:  V- (Negative Supply)
+* 2:  IN (Signal Input)
+* 3:  IN_REF (Signal Reference/Bias)
+* 4:  VCO_OUT (Square Wave Output)
+* 5:  PC_IN (Phase Comparator VCO Input)
+* 6:  REF (Reference Voltage)
+* 7:  DEMOD (Demodulated Output / Loop Filter Input)
+* 8:  RT (Timing Resistor)
+* 9:  CT (Timing Capacitor)
+* 10: V+ (Positive Supply)
+* 11: NC (No Connect)
+* 12: NC (No Connect)
+* 13: NC (No Connect)
+* 14: NC (No Connect)
+* ------------------------------------------------------------------
+.SUBCKT NE565 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+
+* -- BIAS --
+R_bias 10 1 20k
+V_ref 6 1 4.5V
+
+* -- PHASE DETECTOR --
+B_NB 100 0 V=V(2,3)*V(5)
+R_PD 100 7 3.6k
+C_PD 7 0 1p
+
+* -- VCO CONTROL --
+B_VCO_KV 200 0 V=(V(10)-V(7)) * 1.0
+
+* -- VCO PHASE GENERATION --
+B_PHASE 300 0 V=idt( 1k * V(200) + 10k )
+
+* -- VCO OUTPUT --
+B_VCO_SQ 4 0 V=IF(sin(V(300)) > 0, V(10)-0.5, V(1)+0.5)
+
+* -- DUMMY LOADS --
+R_dummy_t 10 8 10Meg   ; Pull-up for RT
+R_dummy_c 9 1 10Meg    ; Pull-down for CT
+
+* Pins 11, 12, 13, 14 are not used in the code, effectively "NC".
+.ENDS NE565
